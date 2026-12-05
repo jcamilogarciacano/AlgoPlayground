@@ -295,6 +295,14 @@ a:hover {
   background: #f97316;
 }
 
+.bar-pivot {
+  background: #a855f7;
+}
+
+.bar-dim {
+  opacity: 0.35;
+}
+
 .placeholder {
   text-align: center;
   color: #475569;

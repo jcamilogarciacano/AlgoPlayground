@@ -28,7 +28,7 @@ const Home = () => {
       <section className="card-grid">
         <Link to="/sorting" className="feature-card">
           <h3>Sorting Visualizer</h3>
-          <p>Watch numbers move as Bubble Sort compares and swaps its way to an ordered array.</p>
+          <p>Watch Bubble, Insertion, Merge and Quick Sort compare and move values into order.</p>
         </Link>
         <Link to="/pathfinding" className="feature-card">
           <h3>Pathfinding Lab</h3>
