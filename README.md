@@ -1,32 +1,44 @@
-# AlgoPlayground – Algorithm Visualizer
+# AlgoPlayground
 
-Interactive React + TypeScript playground for exploring classic algorithms with approachable visuals.
+Step through classic algorithms and watch them work. Built with React and TypeScript.
 
-## Features
-- Sorting playground: Bubble Sort and Insertion Sort with step/auto playback and speed control.
-- Pathfinding lab: BFS on a grid with walls, visited/path highlighting, and playback controls.
-- Tree explorer: Binary Search Tree insert/delete/search with search path stepping and highlights.
+**[Open the live demo →](https://jcamilogarciacano.github.io/AlgoPlayground/)**
 
-## Tech Stack
-- React 18, TypeScript, Vite
-- React Router for page routing
-- Lightweight, custom CSS styling
+## What's inside
 
-## Getting Started
-1) Clone: `git clone https://github.com/your-username/AlgoPlayground.git && cd AlgoPlayground`
-2) Install deps: `npm install`
-3) Run dev server: `npm run dev` (open the shown localhost URL)
-4) Production build: `npm run build`
+- **Sorting:** Bubble Sort and Insertion Sort, with play, pause, single-step and speed control.
+- **Pathfinding:** Breadth-first search on a grid. Draw walls, then watch the frontier expand and the shortest path appear.
+- **Trees:** Binary search tree insert, delete and search, with the search path highlighted step by step.
 
-## Project Structure
-- `src/App.tsx` – routes and shell
-- `src/pages/` – page-level experiences (Home, Sorting, Pathfinding, Trees)
-- `src/components/` – reusable visualizers and layout pieces
-- `src/algorithms/` – algorithm implementations (sorting, pathfinding, trees) with shared types
-- `src/styles/globals.css` – global styling and component visuals
+The sorting and pathfinding algorithms record a list of steps first, and the UI only replays them; the tree operations are pure functions. That keeps the algorithm code in `src/algorithms/` free of React.
 
-## Future Improvements
-- Add more algorithms (e.g., Merge/Quick sorts, Dijkstra/A*, AVL/Red-Black trees).
-- Richer animations, tooltips, and step annotations.
-- Mobile layout refinements and accessibility passes.
-- Test coverage for algorithm outputs and UI helpers.
+## Tech
+
+React 18 · TypeScript · Vite · React Router · plain CSS
+
+## Run it locally
+
+```bash
+git clone https://github.com/jcamilogarciacano/AlgoPlayground.git
+cd AlgoPlayground
+npm install
+npm run dev
+```
+
+`npm run build` makes a production build in `dist/`. Every push to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
+
+## Project structure
+
+```
+src/
+├── algorithms/   sorting, pathfinding and tree logic
+├── components/   visualizers, controls and layout
+├── pages/        Home, Sorting, Pathfinding, Trees
+└── styles/       global CSS
+```
+
+## Next
+
+- Wire the Merge Sort, Quick Sort, Dijkstra and A* implementations (already in `src/algorithms/`) into the UI.
+- Unit tests for the step generators.
+- Mobile layout and accessibility pass.
