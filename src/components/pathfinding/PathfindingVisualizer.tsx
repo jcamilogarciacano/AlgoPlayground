@@ -7,6 +7,7 @@ type PathfindingVisualizerProps = {
   visited: Set<string>;
   path: Set<string>;
   current: CellCoord | null;
+  algorithmName: string;
   status: string;
   onToggleWall: (row: number, col: number) => void;
 };
@@ -16,13 +17,14 @@ const PathfindingVisualizer: React.FC<PathfindingVisualizerProps> = ({
   visited,
   path,
   current,
+  algorithmName,
   status,
   onToggleWall,
 }) => {
   return (
     <div className="panel visualizer">
       <div className="visualizer-header">
-        <div className="visualizer-title">Breadth-First Search</div>
+        <div className="visualizer-title">{algorithmName}</div>
         <div className="muted">{status}</div>
       </div>
       <Grid grid={grid} visited={visited} path={path} current={current} onToggleWall={onToggleWall} />

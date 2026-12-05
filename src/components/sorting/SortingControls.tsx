@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type SortingAlgorithmKey = 'bubble' | 'insertion';
+export type SortingAlgorithmKey = 'bubble' | 'insertion' | 'merge' | 'quick';
 
 type SortingControlsProps = {
   isPlaying: boolean;
@@ -41,6 +41,8 @@ const SortingControls: React.FC<SortingControlsProps> = ({
           <select value={algorithm} onChange={(e) => onAlgorithmChange(e.target.value as SortingAlgorithmKey)}>
             <option value="bubble">Bubble Sort</option>
             <option value="insertion">Insertion Sort</option>
+            <option value="merge">Merge Sort</option>
+            <option value="quick">Quick Sort</option>
           </select>
         </label>
 

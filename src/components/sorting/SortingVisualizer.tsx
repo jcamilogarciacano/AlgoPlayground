@@ -5,11 +5,20 @@ export type Highlight = [number, number] | null;
 type SortingVisualizerProps = {
   values: number[];
   highlighted: Highlight;
+  activeRange?: [number, number] | null;
+  pivotIndex?: number | null;
   algorithmName: string;
   stepInfo?: string;
 };
 
-const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ values, highlighted, algorithmName, stepInfo }) => {
+const SortingVisualizer: React.FC<SortingVisualizerProps> = ({
+  values,
+  highlighted,
+  activeRange,
+  pivotIndex,
+  algorithmName,
+  stepInfo,
+}) => {
   const maxValue = Math.max(...values, 1);
 
   return (
@@ -21,11 +30,14 @@ const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ values, highlight
       <div className="bars" aria-label="sorting bars">
         {values.map((value, index) => {
           const height = (value / maxValue) * 100;
-          const isHighlighted = highlighted ? highlighted.includes(index) : false;
+          const classes = ['bar'];
+          if (highlighted?.includes(index)) classes.push('bar-active');
+          if (index === pivotIndex) classes.push('bar-pivot');
+          if (activeRange && (index < activeRange[0] || index > activeRange[1])) classes.push('bar-dim');
           return (
             <div
               key={index}
-              className={`bar ${isHighlighted ? 'bar-active' : ''}`}
+              className={classes.join(' ')}
               style={{ height: `${height}%` }}
               title={`Index ${index}: ${value}`}
             />

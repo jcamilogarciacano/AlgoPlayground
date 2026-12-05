@@ -3,6 +3,8 @@ import SortingControls, { SortingAlgorithmKey } from '../components/sorting/Sort
 import SortingVisualizer, { Highlight } from '../components/sorting/SortingVisualizer';
 import { generateBubbleSortSteps } from '../algorithms/sorting/bubbleSort';
 import { generateInsertionSortSteps } from '../algorithms/sorting/insertionSort';
+import { generateMergeSortSteps } from '../algorithms/sorting/mergeSort';
+import { generateQuickSortSteps } from '../algorithms/sorting/quickSort';
 import type { SortStep } from '../algorithms/sorting/types';
 
 const generateRandomArray = (size: number) => {
@@ -23,6 +25,34 @@ const sortingAlgorithms: Record<
     description: 'Grow a sorted prefix by inserting each element into its correct position.',
     generate: generateInsertionSortSteps,
   },
+  merge: {
+    label: 'Merge Sort',
+    description:
+      'Split the array in halves, sort each half, then merge them by repeatedly taking the smaller front value. O(n log n) every time.',
+    generate: generateMergeSortSteps,
+  },
+  quick: {
+    label: 'Quick Sort',
+    description:
+      'Pick a pivot (purple), move smaller values to its left, then sort both sides the same way. O(n log n) on average.',
+    generate: generateQuickSortSteps,
+  },
+};
+
+const describeStep = (step: SortStep) => {
+  const [a, b] = step.indices;
+  switch (step.type) {
+    case 'done':
+      return 'Sorted!';
+    case 'swap':
+      return `Swapping indices ${a} and ${b}`;
+    case 'insert':
+      return `Inserting value at index ${a}`;
+    case 'pivot':
+      return `Partitioning indices ${step.range?.[0]}–${step.range?.[1]} around pivot ${step.arraySnapshot[a]}`;
+    default:
+      return `Comparing indices ${a} and ${b}`;
+  }
 };
 
 const SortingPage = () => {
@@ -32,41 +62,26 @@ const SortingPage = () => {
   const [values, setValues] = useState<number[]>(() => generateRandomArray(20));
   const [steps, setSteps] = useState<SortStep[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
-  const [displayArray, setDisplayArray] = useState<number[]>(values);
-  const [highlighted, setHighlighted] = useState<Highlight>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [stepInfo, setStepInfo] = useState('Ready to sort');
 
   useEffect(() => {
-    const nextSteps = sortingAlgorithms[algorithm].generate(values);
-    setSteps(nextSteps);
+    setSteps(sortingAlgorithms[algorithm].generate(values));
     setCurrentStepIndex(0);
-    setDisplayArray(values);
-    setHighlighted(null);
     setIsPlaying(false);
-    setStepInfo('Ready to sort');
   }, [algorithm, values]);
+
+  // Everything on screen comes from the last step that has been replayed.
+  const lastStep = currentStepIndex > 0 ? steps[currentStepIndex - 1] : undefined;
+  const displayArray = lastStep?.arraySnapshot ?? values;
+  const highlighted: Highlight = lastStep && lastStep.indices[0] >= 0 ? lastStep.indices : null;
+  const stepInfo = lastStep ? describeStep(lastStep) : 'Ready to sort';
 
   const handleStep = useCallback(() => {
     setCurrentStepIndex((idx) => {
-      const step = steps[idx];
-      if (!step) {
+      if (!steps[idx]) {
         setIsPlaying(false);
         return idx;
       }
-
-      setDisplayArray(step.arraySnapshot);
-      setHighlighted(step.indices[0] >= 0 ? step.indices : null);
-
-      const description =
-        step.type === 'done'
-          ? 'Sorted!'
-          : step.type === 'swap'
-            ? `Swapping indices ${step.indices[0]} and ${step.indices[1]}`
-            : step.type === 'insert'
-              ? `Inserting value at index ${step.indices[0]}`
-              : `Comparing indices ${step.indices[0]} and ${step.indices[1]}`;
-      setStepInfo(description);
 
       const next = idx + 1;
       if (next >= steps.length) {
@@ -98,8 +113,6 @@ const SortingPage = () => {
   const togglePlay = () => {
     if (currentStepIndex >= steps.length) {
       setCurrentStepIndex(0);
-      setDisplayArray(values);
-      setHighlighted(null);
     }
     setIsPlaying((prev) => !prev);
   };
@@ -131,7 +144,8 @@ const SortingPage = () => {
         <p className="muted">
           Sorting algorithms reorder a list by comparing and moving values until everything is in place. Use the
           controls to pick an algorithm, adjust speed, change array size, randomize values, and either autoplay or step
-          one comparison at a time.
+          one comparison at a time. Orange bars are being compared or moved; Merge Sort and Quick Sort fade out
+          everything outside the sub-array they are working on.
         </p>
       </div>
 
@@ -151,6 +165,8 @@ const SortingPage = () => {
       <SortingVisualizer
         values={displayArray}
         highlighted={highlighted}
+        activeRange={lastStep?.range ?? null}
+        pivotIndex={lastStep?.pivotIndex ?? null}
         algorithmName={sortingAlgorithms[algorithm].label}
         stepInfo={`${stepInfo} · ${progressText}`}
       />

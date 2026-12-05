@@ -10,12 +10,12 @@ export const generateInsertionSortSteps = (input: number[]): SortStep[] => {
 
     while (j >= 0 && arr[j] > key) {
       steps.push({ type: 'compare', indices: [j, j + 1], arraySnapshot: [...arr] });
-      arr[j + 1] = arr[j];
+      // Swap rather than shift, so the value being inserted stays visible as it moves left.
+      [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
       steps.push({ type: 'swap', indices: [j, j + 1], arraySnapshot: [...arr] });
       j -= 1;
     }
 
-    arr[j + 1] = key;
     steps.push({ type: 'insert', indices: [j + 1, i], arraySnapshot: [...arr] });
   }
 

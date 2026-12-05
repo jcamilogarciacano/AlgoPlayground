@@ -11,7 +11,11 @@ export type GridCell = CellCoord & {
 
 export type GridMatrix = GridCell[][];
 
-export type BFSPathStep = {
+/**
+ * One replayable step of a grid search. `current` is the cell being expanded, `newVisited` the cells it
+ * discovered, and `path` is filled in only on the final step when the goal was reached.
+ */
+export type PathStep = {
   current: CellCoord;
   newVisited: CellCoord[];
   path: CellCoord[];

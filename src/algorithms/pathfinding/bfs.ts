@@ -1,48 +1,9 @@
-import type { BFSPathStep, CellCoord, GridCell, GridMatrix } from './types';
+import { findEndpoints, getNeighbors, key, rebuildPath, toCoord } from './gridUtils';
+import type { CellCoord, GridCell, GridMatrix, PathStep } from './types';
 
-const key = (cell: CellCoord) => `${cell.row}-${cell.col}`;
-
-const getNeighbors = (grid: GridMatrix, cell: CellCoord) => {
-  const deltas = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ];
-  const neighbors: GridCell[] = [];
-  for (const [dr, dc] of deltas) {
-    const nr = cell.row + dr;
-    const nc = cell.col + dc;
-    if (nr < 0 || nr >= grid.length || nc < 0 || nc >= grid[0].length) continue;
-    neighbors.push(grid[nr][nc]);
-  }
-  return neighbors;
-};
-
-const rebuildPath = (parents: Map<string, string>, goalKey: string, startKey: string): CellCoord[] => {
-  const path: CellCoord[] = [];
-  let currentKey: string | undefined = goalKey;
-  while (currentKey) {
-    const [row, col] = currentKey.split('-').map(Number);
-    path.push({ row, col });
-    if (currentKey === startKey) break;
-    currentKey = parents.get(currentKey);
-  }
-  return path.reverse();
-};
-
-export const bfs = (grid: GridMatrix): BFSPathStep[] => {
-  const steps: BFSPathStep[] = [];
-
-  let start: GridCell | undefined;
-  let goal: GridCell | undefined;
-  for (const row of grid) {
-    for (const cell of row) {
-      if (cell.isStart) start = cell;
-      if (cell.isGoal) goal = cell;
-    }
-  }
-
+export const bfs = (grid: GridMatrix): PathStep[] => {
+  const steps: PathStep[] = [];
+  const { start, goal } = findEndpoints(grid);
   if (!start || !goal) return steps;
 
   const startKey = key(start);
@@ -51,7 +12,7 @@ export const bfs = (grid: GridMatrix): BFSPathStep[] => {
   const parents = new Map<string, string>();
   const queue: GridCell[] = [start];
 
-  steps.push({ current: { row: start.row, col: start.col }, newVisited: [start], path: [] });
+  steps.push({ current: toCoord(start), newVisited: [toCoord(start)], path: [] });
 
   while (queue.length) {
     const current = queue.shift() as GridCell;
@@ -59,7 +20,7 @@ export const bfs = (grid: GridMatrix): BFSPathStep[] => {
 
     if (currentKey === goalKey) {
       const path = rebuildPath(parents, goalKey, startKey);
-      steps.push({ current: { row: current.row, col: current.col }, newVisited: [], path });
+      steps.push({ current: toCoord(current), newVisited: [], path });
       break;
     }
 
@@ -72,11 +33,11 @@ export const bfs = (grid: GridMatrix): BFSPathStep[] => {
       visited.add(neighborKey);
       parents.set(neighborKey, currentKey);
       queue.push(neighbor);
-      newlyVisited.push({ row: neighbor.row, col: neighbor.col });
+      newlyVisited.push(toCoord(neighbor));
     }
 
     steps.push({
-      current: { row: current.row, col: current.col },
+      current: toCoord(current),
       newVisited: newlyVisited,
       path: [],
     });

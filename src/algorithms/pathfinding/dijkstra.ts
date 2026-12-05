@@ -1,5 +1,5 @@
-import type { CellCoord } from './types';
+import { bestFirstSearch } from './bestFirstSearch';
+import type { GridMatrix, PathStep } from './types';
 
-export const dijkstra = (_start: CellCoord, _goal: CellCoord) => {
-  return { visited: [], path: [] as CellCoord[] };
-};
+/** Dijkstra's algorithm: expand cells in order of distance from the start, with no guess about the goal. */
+export const dijkstra = (grid: GridMatrix): PathStep[] => bestFirstSearch(grid, () => 0);
